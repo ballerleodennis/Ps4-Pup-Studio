@@ -1,3 +1,8 @@
+Ich baue dir ein Bootstrap-Skript, das den kompletten Ordner- und Dateibaum anlegt (Kernbibliothek, WinForms-GUI, Schlüsseltresor, Doku mit Offset-/Segment-Legende), das Tool syntaxprüft, einen Launcher kompiliert und die GUI direkt startet.
+
+**Ausführen:** Skript als `Build-PS4PupStudio.ps1` speichern → Rechtsklick „Mit PowerShell ausführen“ (oder `powershell -ExecutionPolicy Bypass -File .\Build-PS4PupStudio.ps1`). Danach liegt alles in `.\PS4-PUP-Studio\` und die GUI öffnet sich.
+
+```powershell
 <#
     PS4-PUP-Studio - Bootstrap / Builder
     Legt Projektstruktur + Quellcode an, prüft Syntax, baut Launcher, startet das Tool.
@@ -1504,3 +1509,13 @@ if (-not $NoLaunch) {
 } else {
     Write-Host '  Start übersprungen (-NoLaunch).' -ForegroundColor DarkGray
 }
+```
+
+**Was du bekommst**
+
+- `lib/PS4Pup.psm1` — Parser für Header und Eintragstabelle, Extraktor mit Manifest, Vergleichs-Engine mit SHA-256 je Segment, Byte-Diff in Offset-Bereichen, AES-128/192/256-CBC in beide Richtungen, PUP-Packer mit Offset-Neuberechnung und optionaler Verschlüsselung, Entropie-Scan, Integritätsprüfung (Bereichsüberlauf, Überlappung, Magic), Offset-Annotation.
+- GUI mit sieben Tabs: Entschlüsseln/Extrahieren, Verschlüsseln/Packen, Firmware-Vergleich (farbcodiert, Doppelklick auf geänderte Segmente öffnet den Byte-Diff, HTML/CSV-Report), Hex-Inspektor mit Feld-Kommentar je Offset, Schlüsseltresor plus AES-Rohwerkzeug, Entwickler-Tab mit freiem Ausdrucksfeld und Log, Doku-Tab.
+- `docs/OFFSETS.md` und `docs/SEGMENTS.md` erklären Header-Felder, Tabellenlayout, Offset-Ableitung und Segment-IDs — direkt im Tool unter „Doku“ lesbar.
+- Round-Trip über `manifest.json`: extrahierte Segmente lassen sich patchen und mit identischen IDs, Namen und Reihenfolge wieder einpacken.
+
+**Zwei Dinge zur Ehrlichkeit:** Die AES-Keys der Segmente sind pro Firmware unterschiedlich und in `keys/keys.json` als Platzhalter hinterlegt — ohne echte Werte bleibt die Nutzlast opak, der Container selbst ist immer lesbar. Und selbstgebaute PUP-Container tragen keine gültige Sony-Signatur, taugen also für Analyse und Vergleich, nicht als konsolenakzeptiertes Update.
